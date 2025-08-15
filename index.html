@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demo Transcrição Português - Tempo Real</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎤 Transcrição em Tempo Real - Português</h1>
+            <p>Demo usando Web Speech Recognition API</p>
+        </header>
+
+        <div class="compatibility-warning" id="compatibilityWarning" style="display: none;">
+            ⚠️ Seu navegador pode não suportar a Web Speech Recognition API. Recomendamos Chrome ou Edge.
+        </div>
+
+        <div class="controls-section">
+            <div class="audio-source-selection">
+                <h3>Fonte de Áudio</h3>
+                <div class="radio-group">
+                    <label>
+                        <input type="radio" name="audioSource" value="microphone" checked>
+                        <span>Microfone (Tempo Real)</span>
+                    </label>
+                    <label>
+                        <input type="radio" name="audioSource" value="file">
+                        <span>Arquivo de Áudio</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="microphone-controls" id="microphoneControls">
+                <button id="startBtn" class="btn btn-primary">
+                    🎤 Iniciar Transcrição
+                </button>
+                <button id="stopBtn" class="btn btn-secondary" disabled>
+                    ⏹️ Parar
+                </button>
+                <div class="status" id="micStatus">Pronto para iniciar</div>
+            </div>
+
+            <div class="file-controls" id="fileControls" style="display: none;">
+                <input type="file" id="audioFileInput" accept="audio/*" class="file-input">
+                <button id="playFileBtn" class="btn btn-primary" disabled>
+                    ▶️ Reproduzir e Transcrever
+                </button>
+                <button id="stopFileBtn" class="btn btn-secondary" disabled>
+                    ⏹️ Parar
+                </button>
+                <div class="audio-controls">
+                    <audio id="audioPlayer" controls style="width: 100%; margin-top: 10px;"></audio>
+                </div>
+            </div>
+        </div>
+
+        <div class="reference-section">
+            <h3>Transcrição de Referência (para cálculo de WER)</h3>
+            <textarea id="referenceText" placeholder="Cole aqui o texto de referência correto para comparação..."
+                rows="3"></textarea>
+            <button id="clearReferenceBtn" class="btn btn-outline">Limpar</button>
+        </div>
+
+        <div class="results-section">
+            <div class="transcription-panel">
+                <h3>Transcrição em Tempo Real</h3>
+                <div id="transcriptionOutput" class="transcription-output">
+                    <div class="interim-text" id="interimText"></div>
+                    <div class="final-text" id="finalText"></div>
+                </div>
+                <button id="clearTranscriptionBtn" class="btn btn-outline">Limpar Transcrição</button>
+            </div>
+
+            <div class="metrics-panel">
+                <div class="metric-card">
+                    <h4>📊 Métricas em Tempo Real</h4>
+                    
+                    <div class="metric-item">
+                        <label>WER (Word Error Rate):</label>
+                        <span id="werValue">-</span>
+                        <div class="wer-breakdown" id="werBreakdown"></div>
+                    </div>
+
+                    <div class="metric-item">
+                        <label>Latência Média:</label>
+                        <span id="avgLatency">-</span>
+                    </div>
+
+                    <div class="metric-item">
+                        <label>Latência Atual:</label>
+                        <span id="currentLatency">-</span>
+                    </div>
+
+                    <div class="metric-item">
+                        <label>Total de Palavras:</label>
+                        <span id="wordCount">0</span>
+                    </div>
+
+                    <div class="metric-item">
+                        <label>Status do Reconhecimento:</label>
+                        <span id="recognitionStatus">Inativo</span>
+                    </div>
+                </div>
+
+                <div class="latency-history">
+                    <h4>📈 Histórico de Latência</h4>
+                    <div class="latency-chart" id="latencyChart">
+                        <canvas id="latencyCanvas" width="300" height="150"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="details-section">
+            <details>
+                <summary>ℹ️ Informações Técnicas</summary>
+                <div class="info-content">
+                    <p><strong>API Utilizada:</strong> Web Speech Recognition API</p>
+                    <p><strong>Idioma:</strong> Português Brasileiro (pt-BR)</p>
+                    <p><strong>Modo:</strong> Contínuo com resultados intermediários</p>
+                    <p><strong>WER Cálculo:</strong> Distância de Levenshtein normalizada</p>
+                    <p><strong>Latência:</strong> Tempo entre início do chunk de áudio e resultado final</p>
+                </div>
+            </details>
+        </div>
+    </div>
+
+    <script src="transcription.js"></script>
+    <script src="metrics.js"></script>
+    <script src="main.js"></script>
+</body>
+</html>
