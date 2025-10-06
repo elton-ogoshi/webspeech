@@ -32,6 +32,34 @@
                 </div>
             </div>
 
+            <div class="language-selection">
+                <h3>Idioma</h3>
+                <select id="languageSelect" class="language-select">
+                    <option value="pt-BR" selected>Português (Brasil)</option>
+                    <option value="en-US">English (United States)</option>
+                </select>
+            </div>
+
+            <div class="processing-mode-selection">
+                <h3>Modo de Processamento</h3>
+                <div class="radio-group">
+                    <label>
+                        <input type="radio" name="processingMode" value="cloud" checked>
+                        <span>☁️ Nuvem (Padrão)</span>
+                    </label>
+                    <label>
+                        <input type="radio" name="processingMode" value="on-device">
+                        <span>📱 Local (On-Device)</span>
+                    </label>
+                </div>
+                <div class="on-device-status" id="onDeviceStatus" style="display: none;">
+                    <span id="onDeviceStatusText">Verificando disponibilidade...</span>
+                    <button id="installResourcesBtn" class="btn btn-outline" style="display: none;">
+                        📥 Baixar Recursos
+                    </button>
+                </div>
+            </div>
+
             <div class="microphone-controls" id="microphoneControls">
                 <button id="startBtn" class="btn btn-primary">
                     🎤 Iniciar Transcrição
@@ -118,10 +146,13 @@
                 <summary>ℹ️ Informações Técnicas</summary>
                 <div class="info-content">
                     <p><strong>API Utilizada:</strong> Web Speech Recognition API</p>
-                    <p><strong>Idioma:</strong> Português Brasileiro (pt-BR)</p>
+                    <p><strong>Idiomas Suportados:</strong> Português (pt-BR) e English (en-US)</p>
                     <p><strong>Modo:</strong> Contínuo com resultados intermediários</p>
+                    <p><strong>Processamento:</strong> Nuvem (padrão) ou Local (on-device)</p>
+                    <p><strong>On-Device:</strong> Reconhecimento offline com privacidade aprimorada</p>
                     <p><strong>WER Cálculo:</strong> Distância de Levenshtein normalizada</p>
                     <p><strong>Latência:</strong> Tempo entre início do chunk de áudio e resultado final</p>
+                    <p><strong>Benefícios On-Device:</strong> Maior privacidade, menor latência, funciona offline</p>
                 </div>
             </details>
         </div>

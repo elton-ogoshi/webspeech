@@ -368,6 +368,80 @@ details summary:hover {
     animation: pulse 1.5s infinite;
 }
 
+/* Language and processing mode styles */
+.language-selection, .processing-mode-selection {
+    margin-bottom: 25px;
+}
+
+.language-selection h3, .processing-mode-selection h3 {
+    margin-bottom: 15px;
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
+.language-select {
+    width: 100%;
+    max-width: 400px;
+    padding: 12px 16px;
+    border: 2px solid var(--border-color);
+    border-radius: 8px;
+    font-size: 1rem;
+    font-family: inherit;
+    background: white;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.language-select:hover {
+    border-color: var(--primary-color);
+}
+
+.language-select:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgb(37 99 235 / 0.1);
+}
+
+.on-device-status {
+    margin-top: 15px;
+    padding: 15px;
+    background: #f8fafc;
+    border-radius: 8px;
+    border-left: 4px solid var(--primary-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.on-device-status span {
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+#installResourcesBtn {
+    padding: 8px 16px;
+    font-size: 0.9rem;
+}
+
+/* WER color coding */
+.wer-excellent {
+    color: #059669 !important;
+}
+
+.wer-good {
+    color: #0284c7 !important;
+}
+
+.wer-fair {
+    color: #f59e0b !important;
+}
+
+.wer-poor {
+    color: #dc2626 !important;
+}
+
 /* Responsive adjustments */
 @media (max-width: 768px) {
     .container {
@@ -386,5 +460,14 @@ details summary:hover {
     .radio-group {
         flex-direction: column;
         gap: 10px;
+    }
+
+    .on-device-status {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .language-select {
+        max-width: 100%;
     }
 }

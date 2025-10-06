@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transcrição Offline - pt-BR</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 14 0h-2zm-5 7a5.98 5.98 0 0 0 4.582-2.176l1.436 1.436A7.98 7.98 0 0 1 12 21a7.98 7.98 0 0 1-6.018-2.74l1.436-1.436A5.98 5.98 0 0 0 12 19z"/>
+            </svg>
+            Transcrição Offline
+        </h1>
+        <p class="subtitle">Reconhecimento local em português</p>
+
+        <div class="status-box" id="statusBox">
+            <span id="statusText">Verificando disponibilidade...</span>
+        </div>
+
+        <div class="controls">
+            <button id="startBtn" class="btn btn-start" disabled>
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M8 5.5v13l10-6.5-10-6.5z"/>
+                </svg>
+                <span>Iniciar</span>
+            </button>
+            <button id="stopBtn" class="btn btn-stop" disabled>
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M7 7h10v10H7z"/>
+                </svg>
+                <span>Parar</span>
+            </button>
+            <button id="installBtn" class="btn btn-install" style="display: none;">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 3a1 1 0 0 1 1 1v9.586l2.293-2.293 1.414 1.414L12 17.414l-4.707-4.707 1.414-1.414L11 13.586V4a1 1 0 0 1 1-1zm-7 14h14v2H5v-2z"/>
+                </svg>
+                <span>Instalar Recursos</span>
+            </button>
+        </div>
+
+        <div class="transcription-box">
+            <div class="interim" id="interim"></div>
+            <div class="final" id="final"></div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

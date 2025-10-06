@@ -12,12 +12,15 @@ class SpeechRecognitionApp {
         this.latencyChart = new LatencyChart('latencyCanvas');
         
         this.currentMode = 'microphone'; // 'microphone' or 'file'
+        this.currentLang = 'pt-BR';
+        this.processLocally = false;
         this.isActive = false;
         
         this.initializeElements();
         this.setupEventListeners();
         this.setupTranscriptionCallbacks();
         this.checkCompatibility();
+        this.checkOnDeviceAvailability();
     }
 
     initializeElements() {
@@ -26,6 +29,13 @@ class SpeechRecognitionApp {
             audioSourceRadios: document.querySelectorAll('input[name="audioSource"]'),
             microphoneControls: document.getElementById('microphoneControls'),
             fileControls: document.getElementById('fileControls'),
+            
+            // Language and processing mode
+            languageSelect: document.getElementById('languageSelect'),
+            processingModeRadios: document.querySelectorAll('input[name="processingMode"]'),
+            onDeviceStatus: document.getElementById('onDeviceStatus'),
+            onDeviceStatusText: document.getElementById('onDeviceStatusText'),
+            installResourcesBtn: document.getElementById('installResourcesBtn'),
             
             // Microphone controls
             startBtn: document.getElementById('startBtn'),
@@ -61,6 +71,23 @@ class SpeechRecognitionApp {
             radio.addEventListener('change', (e) => {
                 this.switchAudioSource(e.target.value);
             });
+        });
+
+        // Language selection
+        this.elements.languageSelect?.addEventListener('change', (e) => {
+            this.changeLanguage(e.target.value);
+        });
+
+        // Processing mode selection
+        this.elements.processingModeRadios.forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                this.changeProcessingMode(e.target.value);
+            });
+        });
+
+        // Install resources button
+        this.elements.installResourcesBtn?.addEventListener('click', () => {
+            this.installOnDeviceResources();
         });
 
         // Microphone controls
@@ -289,7 +316,13 @@ class SpeechRecognitionApp {
         
         switch(error) {
             case 'network':
-                errorMessage = 'Erro de conexão de rede';
+                if (this.processLocally) {
+                    // Network errors should not occur in on-device mode
+                    errorMessage = '⚠️ Erro de rede detectado. Verifique se o modo on-device está funcionando corretamente.';
+                    console.warn('Network error in on-device mode - this may indicate fallback to cloud');
+                } else {
+                    errorMessage = '❌ Erro de conexão de rede. Considere usar o modo local (on-device).';
+                }
                 break;
             case 'not-allowed':
                 errorMessage = 'Permissão de microfone negada';
@@ -302,10 +335,17 @@ class SpeechRecognitionApp {
                 break;
             case 'language-not-supported':
                 errorMessage = 'Idioma não suportado';
+                if (this.processLocally) {
+                    errorMessage += '. Recursos on-device podem não estar instalados.';
+                    // Suggest downloading resources
+                    this.checkOnDeviceAvailability();
+                }
                 break;
             case 'no-speech':
                 errorMessage = 'Nenhuma fala detectada';
-                break;
+                // Don't treat as critical error
+                console.log('ℹ️ No speech detected, continuing...');
+                return; // Don't show error toast for this
             case 'audio-capture':
                 errorMessage = 'Falha na captura de áudio';
                 break;
@@ -393,6 +433,119 @@ class SpeechRecognitionApp {
             console.warn('⚠️ Web Speech Recognition não é suportado neste navegador');
         } else {
             console.log('✅ Web Speech Recognition disponível');
+        }
+    }
+
+    async checkOnDeviceAvailability() {
+        const status = await this.transcriptionEngine.checkAvailability(
+            this.currentLang,
+            this.processLocally
+        );
+        this.updateOnDeviceStatus(status);
+    }
+
+    async changeLanguage(lang) {
+        if (this.isActive) {
+            this.showToast('Pare a transcrição antes de mudar o idioma', 'error');
+            // Reset select to current language
+            if (this.elements.languageSelect) {
+                this.elements.languageSelect.value = this.currentLang;
+            }
+            return;
+        }
+
+        this.currentLang = lang;
+        this.transcriptionEngine.setLanguage(lang);
+        
+        // Recheck availability for new language
+        if (this.processLocally) {
+            await this.checkOnDeviceAvailability();
+        }
+
+        console.log(`🌍 Idioma alterado para: ${lang}`);
+    }
+
+    async changeProcessingMode(mode) {
+        if (this.isActive) {
+            this.showToast('Pare a transcrição antes de mudar o modo de processamento', 'error');
+            // Reset radio to current mode
+            this.elements.processingModeRadios.forEach(radio => {
+                radio.checked = radio.value === (this.processLocally ? 'on-device' : 'cloud');
+            });
+            return;
+        }
+
+        this.processLocally = (mode === 'on-device');
+        this.transcriptionEngine.setProcessLocally(this.processLocally);
+        
+        // Show/hide on-device status
+        if (this.elements.onDeviceStatus) {
+            this.elements.onDeviceStatus.style.display = this.processLocally ? 'block' : 'none';
+        }
+
+        // Check availability
+        if (this.processLocally) {
+            await this.checkOnDeviceAvailability();
+        }
+
+        console.log(`☁️/📱 Modo alterado para: ${mode}`);
+    }
+
+    updateOnDeviceStatus(status) {
+        if (!this.elements.onDeviceStatusText || !this.elements.installResourcesBtn) return;
+
+        switch (status) {
+            case 'available':
+                this.elements.onDeviceStatusText.textContent = '✅ Recursos disponíveis offline';
+                this.elements.onDeviceStatusText.style.color = '#16a34a';
+                this.elements.installResourcesBtn.style.display = 'none';
+                break;
+            
+            case 'downloadable':
+                this.elements.onDeviceStatusText.textContent = '📥 Recursos podem ser baixados';
+                this.elements.onDeviceStatusText.style.color = '#f59e0b';
+                this.elements.installResourcesBtn.style.display = 'inline-block';
+                break;
+            
+            case 'downloading':
+                this.elements.onDeviceStatusText.textContent = '⬇️ Baixando recursos...';
+                this.elements.onDeviceStatusText.style.color = '#3b82f6';
+                this.elements.installResourcesBtn.style.display = 'none';
+                this.elements.installResourcesBtn.disabled = true;
+                break;
+            
+            case 'unavailable':
+                this.elements.onDeviceStatusText.textContent = '❌ Modo local não disponível';
+                this.elements.onDeviceStatusText.style.color = '#dc2626';
+                this.elements.installResourcesBtn.style.display = 'none';
+                // Switch back to cloud mode
+                this.processLocally = false;
+                this.transcriptionEngine.setProcessLocally(false);
+                this.elements.processingModeRadios.forEach(radio => {
+                    if (radio.value === 'cloud') radio.checked = true;
+                });
+                this.showToast('Modo local não suportado. Usando modo nuvem.', 'error');
+                break;
+        }
+    }
+
+    async installOnDeviceResources() {
+        if (!this.elements.installResourcesBtn) return;
+
+        this.elements.installResourcesBtn.disabled = true;
+        this.elements.onDeviceStatusText.textContent = '⬇️ Instalando recursos...';
+        this.elements.onDeviceStatusText.style.color = '#3b82f6';
+
+        const success = await this.transcriptionEngine.installResources(this.currentLang);
+        
+        if (success) {
+            this.showToast(`Recursos instalados com sucesso para ${this.currentLang}`, 'info');
+            await this.checkOnDeviceAvailability();
+        } else {
+            this.showToast('Falha ao instalar recursos', 'error');
+            this.elements.installResourcesBtn.disabled = false;
+            this.elements.onDeviceStatusText.textContent = '❌ Erro na instalação';
+            this.elements.onDeviceStatusText.style.color = '#dc2626';
         }
     }
 }

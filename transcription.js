@@ -12,12 +12,15 @@ class TranscriptionEngine {
         this.startTime = null;
         this.chunkEndTimes = [];
         this.latencies = [];
+        this.currentLang = 'pt-BR';
+        this.processLocally = false;
         this.callbacks = {
             onResult: null,
             onError: null,
             onStart: null,
             onStop: null,
-            onLatencyUpdate: null
+            onLatencyUpdate: null,
+            onAvailabilityChange: null
         };
         
         this.initializeRecognition();
@@ -34,10 +37,10 @@ class TranscriptionEngine {
 
         this.recognition = new SpeechRecognition();
         
-        // Configure recognition settings for Portuguese
+        // Configure recognition settings
         this.recognition.continuous = true;
         this.recognition.interimResults = true;
-        this.recognition.lang = 'pt-BR';
+        this.recognition.lang = this.currentLang;
         this.recognition.maxAlternatives = 1;
         
         this.setupEventHandlers();
@@ -132,7 +135,7 @@ class TranscriptionEngine {
         }
     }
 
-    start() {
+    async start() {
         if (!this.recognition) {
             console.error('Speech Recognition não disponível');
             return false;
@@ -148,6 +151,21 @@ class TranscriptionEngine {
         this.interimTranscript = '';
         this.latencies = [];
         this.chunkEndTimes = [];
+
+        // Configure on-device options if supported
+        if (this.processLocally && this.recognition.options !== undefined) {
+            this.recognition.options = {
+                langs: [this.currentLang],
+                processLocally: true
+            };
+            console.log(`🔒 On-device mode enabled for ${this.currentLang}`);
+        } else {
+            // Fallback to traditional lang setting
+            this.recognition.lang = this.currentLang;
+            if (this.processLocally) {
+                console.warn('⚠️ On-device mode not supported by browser, using cloud mode');
+            }
+        }
 
         try {
             this.recognition.start();
@@ -241,6 +259,80 @@ class TranscriptionEngine {
         this.interimTranscript = '';
         this.latencies = [];
         this.chunkEndTimes = [];
+    }
+
+    // On-device recognition methods
+    setLanguage(lang) {
+        this.currentLang = lang;
+        if (this.recognition) {
+            this.recognition.lang = lang;
+        }
+        console.log(`🌍 Language set to: ${lang}`);
+    }
+
+    setProcessLocally(enabled) {
+        this.processLocally = enabled;
+        console.log(`📱 On-device mode: ${enabled ? 'enabled' : 'disabled'}`);
+    }
+
+    async checkAvailability(lang, processLocally) {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        
+        if (!SpeechRecognition) {
+            return 'unavailable';
+        }
+
+        // Check if static available method exists (new API)
+        if (typeof SpeechRecognition.available === 'function') {
+            try {
+                const options = {
+                    langs: [lang],
+                    processLocally: processLocally
+                };
+                const status = await SpeechRecognition.available(options);
+                console.log(`✓ Availability for ${lang} (on-device: ${processLocally}): ${status}`);
+                return status;
+            } catch (error) {
+                console.error('Error checking availability:', error);
+                return 'unavailable';
+            }
+        } else {
+            // Fallback for browsers without new API
+            // Assume cloud-based is available if SpeechRecognition exists
+            return processLocally ? 'unavailable' : 'available';
+        }
+    }
+
+    async installResources(lang) {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        
+        if (!SpeechRecognition || typeof SpeechRecognition.install !== 'function') {
+            console.warn('⚠️ Install method not supported');
+            return false;
+        }
+
+        try {
+            const options = {
+                langs: [lang],
+                processLocally: true
+            };
+            const success = await SpeechRecognition.install(options);
+            
+            if (success) {
+                console.log(`✓ Resources installed successfully for ${lang}`);
+            } else {
+                console.error(`✗ Failed to install resources for ${lang}`);
+            }
+            
+            return success;
+        } catch (error) {
+            console.error('Error installing resources:', error);
+            return false;
+        }
+    }
+
+    onAvailabilityChange(callback) {
+        this.callbacks.onAvailabilityChange = callback;
     }
 }
 
